@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservas · Espacio Integral Bilbao</title>
+<style>
+  :root{
+    --navy:#15263d;
+    --navy-soft:#1f3650;
+    --teal:#2fa3bd;
+    --teal-dark:#247f93;
+    --teal-light:#e3f1f5;
+    --bg:#f4f7f8;
+    --card:#ffffff;
+    --line:#e4eaec;
+    --ink:#26333f;
+    --muted:#7a8893;
+    --gold:#c19a5b;
+    --gold-soft:#f6efe1;
+    --ok:#3a9d6e;
+    --warn:#c9772f;
+    --bad:#c0584f;
+    --radius:18px;
+    --shadow:0 6px 24px rgba(21,38,61,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding-bottom:40px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Header ---------- */
+  header{
+    background:var(--card);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(21,38,61,.04);
+  }
+  .head-row{display:flex;align-items:center;justify-content:space-between;
+    max-width:520px;margin:0 auto;padding:12px 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{width:38px;height:38px;flex:none}
+  .brand .txt{line-height:1.05}
+  .brand .t1{font-weight:800;font-size:15px;color:var(--navy);letter-spacing:.2px}
+  .brand .t2{font-weight:800;font-size:15px;color:var(--teal);letter-spacing:.2px}
+
+  /* ---------- Wallet ---------- */
+  .wallet{
+    background:linear-gradient(135deg,var(--navy),var(--navy-soft));
+    color:#fff;border-radius:var(--radius);padding:16px 18px;margin:16px 0;
+    box-shadow:var(--shadow);
+  }
+  .wallet-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .wallet-label{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#9fb4c9}
+  .wallet-total{font-size:34px;font-weight:800;margin-top:2px;color:#fff}
+  .wallet-total .u{font-size:16px;font-weight:600;color:#cfe0ec;margin-left:4px}
+  .wallet-coin{width:42px;height:42px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#e6c887,var(--gold));
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#5a4218;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+  .lots{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .lot{display:flex;justify-content:space-between;align-items:center;
+    background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;font-size:13px}
+  .lot .lt{color:#dfe9f1}
+  .lot .lr{font-weight:700}
+  .lot .exp{font-size:11px;color:#9fb4c9;display:block;margin-top:1px}
+  .lot.expiring{background:rgba(193,154,91,.18);border:1px solid rgba(193,154,91,.4)}
+  .lot.expiring .exp{color:#f0d8a8}
+  .btn-recargar{margin-top:12px;width:100%;background:rgba(255,255,255,.12);
+    color:#fff;border:1px solid rgba(255,255,255,.25);padding:9px;border-radius:11px;
+    font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+  .btn-recargar:hover{background:rgba(255,255,255,.2)}
+
+  /* ---------- Sections ---------- */
+  .section{background:var(--card);border-radius:var(--radius);padding:16px;
+    margin-bottom:14px;box-shadow:var(--shadow)}
+  .section h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;
+    color:var(--muted);margin-bottom:12px;font-weight:700}
+
+  /* Rooms */
+  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .room{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;
+    transition:.15s;position:relative;background:#fff}
+  .room:hover{border-color:var(--teal)}
+  .room.sel{border-color:var(--teal);background:var(--teal-light)}
+  .room .rn{font-weight:700;font-size:14px;color:var(--navy)}
+  .room .rd{font-size:12px;color:var(--muted);margin-top:2px}
+  .room.blocked{opacity:.55;cursor:not-allowed;background:#f6f7f8}
+  .room.blocked:hover{border-color:var(--line)}
+  .room .tag{position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;
+    background:var(--navy);color:#fff;padding:2px 6px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px}
+
+  /* Days */
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .day{flex:none;min-width:58px;text-align:center;border:1.5px solid var(--line);
+    border-radius:12px;padding:8px 6px;cursor:pointer;transition:.15s;background:#fff}
+  .day.sel{border-color:var(--teal);background:var(--teal-light)}
+  .day .dw{font-size:11px;color:var(--muted);text-transform:uppercase}
+  .day .dn{font-size:19px;font-weight:700;color:var(--navy);line-height:1.1}
+  .day .dm{font-size:10px;color:var(--muted)}
+
+  /* Duration */
+  .big-blocks{display:flex;gap:8px;margin-bottom:14px}
+  .bb{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 6px;
+    text-align:center;cursor:pointer;transition:.15s;background:#fff}
+  .bb.sel{border-color:var(--gold);background:var(--gold-soft)}
+  .bb .bn{font-size:12px;font-weight:700;color:var(--navy)}
+  .bb .bh{font-size:11px;color:var(--muted);margin-top:1px}
+
+  .dur-row{display:flex;align-items:center;justify-content:space-between;
+    background:var(--bg);border-radius:14px;padding:10px 14px}
+  .dur-label{font-size:12px;color:var(--muted)}
+  .dur-val{font-size:24px;font-weight:800;color:var(--navy);text-align:center}
+  .dur-val small{font-size:13px;color:var(--muted);font-weight:600}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .step-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--teal);
+    background:#fff;color:var(--teal);font-size:22px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s}
+  .step-btn:hover{background:var(--teal);color:#fff}
+  .step-btn:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line);color:var(--muted)}
+  .step-btn:disabled:hover{background:#fff;color:var(--muted)}
+
+  /* Start time */
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:4px}
+  .time{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;
+    font-size:13px;font-weight:600;cursor:pointer;transition:.12s;background:#fff;color:var(--navy)}
+  .time:hover{border-color:var(--teal)}
+  .time.sel{border-color:var(--teal);background:var(--teal);color:#fff}
+  .time.disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+  .time.disabled:hover{border-color:var(--line)}
+
+  /* Two-step picker (5-min) */
+  .pick-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;
+    margin:2px 0 7px;font-weight:700}
+  .hr-scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+  .hr-chip{flex:none;min-width:46px;text-align:center;border:1.5px solid var(--line);
+    border-radius:11px;padding:9px 4px;font-size:14px;font-weight:700;color:var(--navy);
+    cursor:pointer;transition:.12s;background:#fff}
+  .hr-chip:hover{border-color:var(--teal)}
+  .hr-chip.sel{border-color:var(--teal);background:var(--teal);color:#fff}
+  .hr-chip.disabled{opacity:.3;cursor:not-allowed}
+  .hr-chip.disabled:hover{border-color:var(--line)}
+  .min-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
+    background:var(--bg);border-radius:12px;padding:10px;margin-top:2px}
+  .min-chip{border:1.5px solid var(--line);border-radius:9px;padding:7px 2px;text-align:center;
+    font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;transition:.12s;background:#fff}
+  .min-chip:hover{border-color:var(--teal)}
+  .min-chip.sel{border-color:var(--teal);background:var(--teal);color:#fff}
+  .min-chip.disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+  .min-chip.disabled:hover{border-color:var(--line)}
+  .pick-hint{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+
+  /* Admin / gestora */
+  .admin-toggle{display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;background:none;border:1.5px dashed var(--line);color:var(--muted);
+    padding:11px;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;
+    margin-bottom:14px;transition:.15s}
+  .admin-toggle:hover{border-color:var(--navy);color:var(--navy)}
+  .admin-toggle.on{background:var(--navy);color:#fff;border-style:solid;border-color:var(--navy)}
+  .admin-panel{display:none;border:1.5px solid var(--navy);background:#fbfcfd}
+  .admin-panel.show{display:block}
+  .admin-panel h2{color:var(--navy)}
+  .admin-tag{display:inline-block;background:var(--navy);color:#fff;font-size:10px;
+    font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px;margin-left:6px}
+  .blk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .blk-btn{border:1.5px solid var(--line);border-radius:11px;padding:11px 6px;text-align:center;
+    font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;transition:.12s;background:#fff}
+  .blk-btn:hover{border-color:var(--navy);background:#f0f3f6}
+  .blk-custom{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0 10px}
+  .blk-custom select{border:1.5px solid var(--line);border-radius:9px;padding:7px;font-size:14px;
+    font-weight:600;color:var(--navy);background:#fff}
+  .blk-custom .arrow{color:var(--muted)}
+  .blk-add{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:8px 14px;
+    font-size:13px;font-weight:700;cursor:pointer}
+  .blk-list{margin-top:6px}
+  .blk-item{display:flex;align-items:center;justify-content:space-between;
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 12px;
+    margin-bottom:7px;font-size:13px}
+  .blk-item .bi-info{color:var(--navy);font-weight:600}
+  .blk-item .bi-sub{font-size:11px;color:var(--muted);font-weight:400}
+  .blk-item .bi-del{background:none;border:none;color:var(--bad);font-size:13px;
+    font-weight:700;cursor:pointer;padding:4px 8px}
+
+  /* Summary / confirm */
+  .summary{background:var(--teal-light);border:1px solid #c5e3eb;border-radius:14px;
+    padding:14px;margin-top:6px}
+  .summary.error{background:#fbeae8;border-color:#f0c9c4}
+  .sum-row{display:flex;justify-content:space-between;font-size:13px;margin:3px 0}
+  .sum-row.total{font-weight:800;font-size:15px;color:var(--navy);
+    border-top:1px solid #bcdfe8;margin-top:8px;padding-top:8px}
+  .sum-msg{font-size:13px;color:var(--bad);font-weight:600}
+  .alloc{font-size:12px;color:var(--teal-dark);margin-top:8px;line-height:1.6}
+  .alloc b{color:var(--navy)}
+
+  .btn-confirm{width:100%;background:var(--teal);color:#fff;border:none;
+    padding:14px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;
+    margin-top:12px;transition:.15s;box-shadow:0 4px 14px rgba(47,163,189,.3)}
+  .btn-confirm:hover{background:var(--teal-dark)}
+  .btn-confirm:disabled{background:#b9c4cb;box-shadow:none;cursor:not-allowed}
+
+  /* Existing bookings list */
+  .booking{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .booking:last-child{border-bottom:none}
+  .booking .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
+  .booking .bt{font-weight:700;color:var(--navy)}
+  .booking .bm{color:var(--muted);font-size:12px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:10px}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+    background:var(--navy);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;
+    font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.3s;z-index:50;max-width:90%}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--bad)}
+
+  .note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5}
+  .demo-banner{background:var(--gold-soft);color:#7a5a22;font-size:11.5px;text-align:center;
+    padding:7px;border-radius:10px;margin-bottom:14px;border:1px solid #ecdcbd}
+
+  /* Modalidades especiales / contacto */
+  .special-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;
+    font-size:14px;font-weight:600;color:var(--navy);cursor:pointer;transition:.15s;font-family:inherit}
+  .special-btn:hover{border-color:var(--teal);background:var(--teal-light)}
+  .special-btn .chev{color:var(--muted);font-size:18px}
+
+  /* Modal recarga */
+  .modal-bg{position:fixed;inset:0;background:rgba(21,38,61,.5);display:none;
+    align-items:flex-end;justify-content:center;z-index:60}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:520px;
+    padding:20px 18px 28px;animation:up .25s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .modal h3{font-size:17px;color:var(--navy);margin-bottom:4px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .bono{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:.15s}
+  .bono:hover{border-color:var(--teal);background:var(--teal-light)}
+  .bono .bl{font-weight:700;color:var(--navy)}
+  .bono .bsub{font-size:12px;color:var(--muted)}
+  .bono .bp{text-align:right}
+  .bono .bprice{font-weight:800;color:var(--navy)}
+  .bono .bhour{font-size:11px;color:var(--teal-dark)}
+  .modal-close{width:100%;background:none;border:none;color:var(--muted);
+    padding:10px;font-size:14px;cursor:pointer;margin-top:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div class="brand">
+      <!-- Logo recreado en SVG con colores de marca -->
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Espacio Integral">
+        <g transform="rotate(-38 50 50)">
+          <rect x="30" y="6"  width="40" height="58" rx="20" fill="none" stroke="#15263d" stroke-width="11"/>
+          <rect x="30" y="40" width="40" height="58" rx="20" fill="none" stroke="#2fa3bd" stroke-width="11"/>
+        </g>
+      </svg>
+      <div class="txt">
+        <div class="t1">Espacio</div>
+        <div class="t2">Integral</div>
+      </div>
+    </div>
+    <a href="registro.html" style="font-size:12px;color:var(--teal-dark);font-weight:700;text-decoration:none">Crear cuenta ›</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="demo-banner">
+    Modo demo · tus datos se guardan en este navegador (aún sin servidor).
+    <a href="#" onclick="resetDemo();return false" style="color:#7a5a22;font-weight:700">Restablecer demo</a>
+  </div>
+
+  <!-- WALLET -->
+  <div class="wallet">
+    <div class="wallet-top">
+      <div>
+        <div class="wallet-label">Tu monedero de tiempo</div>
+        <div class="wallet-total"><span id="walletTotal">0h 00m</span></div>
+      </div>
+      <div class="wallet-coin">⏳</div>
+    </div>
+    <div class="lots" id="lotsList"></div>
+    <button class="btn-recargar" onclick="openRecarga()">＋ Recargar bono</button>
+  </div>
+
+  <!-- ROOMS -->
+  <div class="section">
+    <h2>1 · Elige sala</h2>
+    <div class="rooms" id="rooms"></div>
+  </div>
+
+  <!-- DAYS -->
+  <div class="section">
+    <h2>2 · Elige día</h2>
+    <div class="days" id="days"></div>
+  </div>
+
+  <!-- DURATION -->
+  <div class="section">
+    <h2>3 · Duración</h2>
+    <div class="big-blocks" id="bigBlocks"></div>
+    <div class="dur-row">
+      <div class="stepper">
+        <button class="step-btn" id="minus" onclick="changeDur(-10)">−</button>
+      </div>
+      <div>
+        <div class="dur-label" style="text-align:center">Bloque suelto</div>
+        <div class="dur-val" id="durDisplay">1h 00m</div>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" id="plus" onclick="changeDur(10)">＋</button>
+      </div>
+    </div>
+    <div class="note">Mínimo 60 min · saltos de 10 min · hasta 5 h. O elige un bloque grande arriba.</div>
+  </div>
+
+  <!-- START TIME -->
+  <div class="section">
+    <h2>4 · Hora de inicio</h2>
+    <div class="times" id="times"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="section">
+    <h2>Resumen</h2>
+    <div id="summaryBox"></div>
+    <button class="btn-confirm" id="confirmBtn" onclick="confirmBooking()">Confirmar reserva</button>
+  </div>
+
+  <!-- EXISTING BOOKINGS -->
+  <div class="section">
+    <h2>Reservas del día · <span id="bkRoom" style="color:var(--teal)"></span></h2>
+    <div id="bookingsList"></div>
+  </div>
+
+  <!-- MODALIDADES ESPECIALES / CONTACTO -->
+  <div class="section">
+    <h2>Modalidades especiales</h2>
+    <p style="font-size:13px;color:var(--muted);margin:-4px 0 12px">
+      Las reservas de la app son para <b style="color:var(--navy)">sesiones individuales o de pareja</b>. Para lo demás, escríbenos.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="special-btn" onclick="openContact('fijas')"><span>📅 Modalidades fijas / mensualidades</span><span class="chev">›</span></button>
+      <button class="special-btn" onclick="openContact('grupos')"><span>👥 ¿Sesiones grupales?</span><span class="chev">›</span></button>
+      <button class="special-btn" onclick="openContact('incidencia')"><span>🛠 Reportar una incidencia</span><span class="chev">›</span></button>
+    </div>
+  </div>
+
+  <!-- ADMIN TOGGLE -->
+  <button class="admin-toggle" id="adminToggle" onclick="toggleAdmin()">🔒 Modo gestora</button>
+
+  <!-- ADMIN PANEL -->
+  <div class="section admin-panel" id="adminPanel">
+    <h2>Panel de gestora <span class="admin-tag">solo tú</span></h2>
+    <p style="font-size:13px;color:var(--muted);margin:-4px 0 14px">
+      Bloquea la sala <b id="adminRoom" style="color:var(--navy)"></b> el
+      <b id="adminDay" style="color:var(--navy)"></b> (elígelos arriba). No descuenta de ningún bono.
+    </p>
+    <div class="blk-btns">
+      <div class="blk-btn" onclick="addBlock('MORNING')">Bloquear mañana<br><span style="font-weight:400;color:var(--muted);font-size:11px">08:00–14:30</span></div>
+      <div class="blk-btn" onclick="addBlock('AFTERNOON')">Bloquear tarde<br><span style="font-weight:400;color:var(--muted);font-size:11px">14:30–21:00</span></div>
+      <div class="blk-btn" onclick="addBlock('FULLDAY')">Bloquear día entero<br><span style="font-weight:400;color:var(--muted);font-size:11px">08:00–21:00</span></div>
+      <div class="blk-btn" onclick="addBlockAllRooms()">Cerrar todo el centro<br><span style="font-weight:400;color:var(--muted);font-size:11px">las 4 salas, día entero</span></div>
+    </div>
+    <div class="blk-custom">
+      <span style="font-size:12px;color:var(--muted)">Franja:</span>
+      <select id="blkFrom"></select>
+      <span class="arrow">→</span>
+      <select id="blkTo"></select>
+      <button class="blk-add" onclick="addBlockCustom()">Bloquear</button>
+    </div>
+    <div class="blk-list" id="blkList"></div>
+  </div>
+
+  <div class="note">Espacio Integral Bilbao · Coworking para terapeutas<br>
+    Colón de Larreategui nº 26, 5D-G · 623 165 674 · espaciointegralbilbao.com<br>
+    Horario 08:00–21:00 · 4 salas</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL CONTACTO -->
+<div class="modal-bg" id="contactBg" onclick="if(event.target===this)closeContact()">
+  <div class="modal">
+    <h3 id="contactTitle"></h3>
+    <p id="contactText"></p>
+    <div class="bono" style="justify-content:center;cursor:pointer" onclick="contactToast('WhatsApp')">
+      <div class="bl">💬 Escríbenos por WhatsApp</div></div>
+    <div class="bono" style="justify-content:center;cursor:pointer" onclick="contactToast('email')">
+      <div class="bl">✉ Enviar un email</div></div>
+    <button class="modal-close" onclick="closeContact()">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL RECARGA -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeRecarga()">
+  <div class="modal">
+    <h3>¿Qué quieres coger?</h3>
+    <p>La hora suelta se paga al reservar (13,50 €/h). El bono carga 10 h de saldo a 11,25 €/h y caduca a los 30 días de la compra (lo no usado se pierde). Mañana/tarde/día son productos aparte. Precios +IVA.</p>
+    <div class="bono" style="cursor:default;border-style:dashed">
+      <div><div class="bl">Hora suelta</div>
+        <div class="bsub">Pago único al reservar · sin saldo</div></div>
+      <div class="bp"><div class="bprice">13,50 €</div>
+        <div class="bhour">13,50 €/h</div></div>
+    </div>
+    <div id="bonoList"></div>
+    <button class="modal-close" onclick="closeRecarga()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+/* v3 · 11 jun 2026 · modo demo persistente (localStorage), fechas reales por ISO */
+/* ===================== DATOS ===================== */
+const OPEN_MIN = 8*60;      // 08:00
+const CLOSE_MIN = 21*60;    // 21:00
+const MORNING = {label:"Mañana", h:6.5, start:8*60,  end:14*60+30}; // 08:00-14:30
+const AFTERNOON = {label:"Tarde", h:6.5, start:14*60+30, end:21*60}; // 14:30-21:00
+const FULLDAY = {label:"Día entero", h:13, start:8*60, end:21*60};
+
+const rooms = [
+  {id:1, name:"Sala 1", desc:"Coaching · sin camilla"},
+  {id:2, name:"Sala 2", desc:"Fijo mensual", blocked:true},
+  {id:3, name:"Sala 3", desc:"Camilla y lavamanos"},
+  {id:4, name:"Sala 4", desc:"Grupal · 40 m²"},
+];
+
+// Bono (tarifa 2025, +IVA) — caduca a los 30 días de la compra, lo no usado se pierde
+const bonos = [
+  {h:10, price:112.50, perHour:11.25, days:30},
+];
+const SUELTA_RATE = 13.50;            // €/h hora suelta (+IVA), tarifa 2025
+// Bloques = PRODUCTOS a precio fijo (+IVA). NO salen del monedero.
+const BLOCK_PRICE = { MORNING:47.25, AFTERNOON:50.00, FULLDAY:81.00 };
+const REFUND_DAYS = 30;               // caducidad de devoluciones (sueltas y bloques)
+const NOW = new Date();               // fecha real
+function sueltaEuros(mins){return SUELTA_RATE*mins/60;}
+function blockPrice(){return BLOCK_PRICE[state.bigBlock]||0;}
+function isoPlusDays(n){const d=new Date(NOW);d.setDate(d.getDate()+n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+// Saneado de textos (anti-XSS) antes de insertarlos en HTML
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
+
+// Monedero: lotes con minutos y fecha de caducidad (FEFO = se gasta antes el que caduca primero)
+let wallet = [
+  {id:1, minutes:50,  expiry:isoPlusDays(5)},    // demo: resto de un bono que caduca pronto
+  {id:2, minutes:600, expiry:isoPlusDays(30)},   // demo: bono recién comprado (10 h)
+];
+let lotSeq = 3;
+
+// Vales de bloque: se generan al cancelar un bloque y solo sirven para comprar bloques.
+// "Mover" un bloque = cancelar (sale el vale) + reservar el nuevo pagando con el vale.
+let vouchers = [];   // {id, euros, expiry}
+let voucherSeq = 1;
+function voucherTotal(){return vouchers.filter(v=>daysUntil(v.expiry)>=0).reduce((s,v)=>s+v.euros,0);}
+function spendVouchers(amount){ // FEFO también para los vales
+  let rest=amount;
+  vouchers.slice().sort((a,b)=>a.expiry.localeCompare(b.expiry)).forEach(v=>{
+    if(rest<=0)return;const take=Math.min(v.euros,rest);v.euros-=take;rest-=take;});
+  vouchers=vouchers.filter(v=>v.euros>0.004);
+}
+
+// Reservas existentes (demo) por sala -> [{start,end}] en minutos
+// Sin "day" = recurrente todos los días; con "day" (fecha ISO) = solo ese día
+const bookings = {
+  1: [{start:10*60, end:11*60+20, who:"Reserva existente"}],
+  2: [{start:OPEN_MIN, end:CLOSE_MIN, who:"Fijo mensual (todo el día)"}],
+  3: [{start:16*60, end:17*60, who:"Reserva existente"}],
+  4: [],
+};
+
+/* ===================== ESTADO ===================== */
+let state = {
+  roomId:1,
+  dayIdx:0,
+  duration:60,      // minutos (modo bloque suelto)
+  bigBlock:null,    // "MORNING"|"AFTERNOON"|"FULLDAY"|null
+  startHour:null,   // hora elegida en el paso 1 del selector
+  startMin:null,    // inicio definitivo en minutos desde medianoche
+  payMethod:null,   // "monedero" | "suelta" (null = automático)
+  adminMode:false,
+};
+
+/* ===================== INIT ===================== */
+const days = buildDays();
+
+function buildDays(){
+  const arr=[]; const wd=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  const mo=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const base=new Date(NOW); base.setHours(0,0,0,0); // hoy
+  for(let i=0;i<10;i++){
+    const d=new Date(base); d.setDate(base.getDate()+i);
+    const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    arr.push({date:d, iso, w:wd[d.getDay()], n:d.getDate(), m:mo[d.getMonth()]});
+  }
+  return arr;
+}
+
+function renderRooms(){
+  const el=document.getElementById('rooms'); el.innerHTML='';
+  rooms.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='room'+(r.id===state.roomId?' sel':'')+(r.blocked?' blocked':'');
+    div.innerHTML=`${r.blocked?'<span class="tag">No disp.</span>':''}
+      <div class="rn">${r.name}</div><div class="rd">${r.desc}</div>`;
+    if(!r.blocked) div.onclick=()=>{state.roomId=r.id;resetStart();renderAll();};
+    el.appendChild(div);
+  });
+}
+
+function renderDays(){
+  const el=document.getElementById('days'); el.innerHTML='';
+  days.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='day'+(i===state.dayIdx?' sel':'');
+    div.innerHTML=`<div class="dw">${d.w}</div><div class="dn">${d.n}</div><div class="dm">${d.m}</div>`;
+    div.onclick=()=>{state.dayIdx=i;resetStart();renderAll();};
+    el.appendChild(div);
+  });
+}
+
+function renderBigBlocks(){
+  const el=document.getElementById('bigBlocks'); el.innerHTML='';
+  const blocks=[["MORNING",MORNING],["AFTERNOON",AFTERNOON],["FULLDAY",FULLDAY]];
+  blocks.forEach(([key,b])=>{
+    const div=document.createElement('div');
+    div.className='bb'+(state.bigBlock===key?' sel':'');
+    div.innerHTML=`<div class="bn">${b.label}</div><div class="bh">${fmtH(b.h*60)}</div>`+
+      `<div class="bh" style="color:var(--navy);font-weight:700;margin-top:3px">${BLOCK_PRICE[key].toFixed(2)} €</div>`;
+    div.onclick=()=>{
+      if(state.bigBlock===key){state.bigBlock=null;resetStart();}
+      else{state.bigBlock=key;state.startHour=null;state.startMin=b.start;}
+      renderAll();
+    };
+    el.appendChild(div);
+  });
+}
+
+function changeDur(delta){
+  state.bigBlock=null;
+  state.duration=Math.max(60,Math.min(300,state.duration+delta));
+  resetStart();
+  renderAll();
+}
+function resetStart(){state.startHour=null;state.startMin=null;state.payMethod=null;}
+
+function currentDuration(){
+  if(state.bigBlock==="MORNING")return MORNING.h*60;
+  if(state.bigBlock==="AFTERNOON")return AFTERNOON.h*60;
+  if(state.bigBlock==="FULLDAY")return FULLDAY.h*60;
+  return state.duration;
+}
+
+function renderDurDisplay(){
+  document.getElementById('durDisplay').innerHTML = state.bigBlock? '—' : fmtH(state.duration);
+  document.getElementById('minus').disabled = state.bigBlock!==null || state.duration<=60;
+  document.getElementById('plus').disabled  = state.bigBlock!==null || state.duration>=300;
+}
+
+function renderTimes(){
+  const el=document.getElementById('times'); el.className=''; el.innerHTML='';
+  const dur=currentDuration();
+
+  // Bloques grandes: hora fija
+  if(state.bigBlock){
+    const b = state.bigBlock==="MORNING"?MORNING:state.bigBlock==="AFTERNOON"?AFTERNOON:FULLDAY;
+    el.className='times';
+    const div=document.createElement('div');
+    div.className='time sel';div.style.gridColumn='span 4';
+    const conflict=hasConflict(b.start,b.end);
+    if(conflict){div.className='time disabled';div.style.gridColumn='span 4';
+      div.textContent=`${fmtT(b.start)} – ${fmtT(b.end)} · ocupado`;state.startMin=null;}
+    else{div.textContent=`${fmtT(b.start)} – ${fmtT(b.end)} (fijo)`;state.startMin=b.start;}
+    el.appendChild(div);
+    return;
+  }
+
+  // --- Bloques sueltos: selector en dos pasos (5 min) ---
+  // Paso 1: horas
+  const lab1=document.createElement('div');lab1.className='pick-label';lab1.textContent='Hora';
+  el.appendChild(lab1);
+  const hrRow=document.createElement('div');hrRow.className='hr-scroll';
+  for(let h=8;h<=20;h++){
+    // ¿hay algún minuto válido en esta hora?
+    let anyValid=false;
+    for(let m=0;m<60;m+=5){const s=h*60+m;if(s+dur<=CLOSE_MIN && !hasConflict(s,s+dur)){anyValid=true;break;}}
+    const chip=document.createElement('div');
+    chip.className='hr-chip'+(state.startHour===h?' sel':'')+(anyValid?'':' disabled');
+    chip.textContent=String(h).padStart(2,'0');
+    if(anyValid) chip.onclick=()=>{state.startHour=h;state.startMin=null;renderAll();};
+    hrRow.appendChild(chip);
+  }
+  el.appendChild(hrRow);
+
+  // Paso 2: minutos (solo si hay hora elegida)
+  const lab2=document.createElement('div');lab2.className='pick-label';lab2.textContent='Minutos';
+  el.appendChild(lab2);
+  if(state.startHour===null){
+    const hint=document.createElement('div');hint.className='pick-hint';
+    hint.textContent='Elige primero una hora ↑';
+    el.appendChild(hint);
+    return;
+  }
+  const minGrid=document.createElement('div');minGrid.className='min-grid';
+  for(let m=0;m<60;m+=5){
+    const s=state.startHour*60+m;
+    const valid = s+dur<=CLOSE_MIN && !hasConflict(s,s+dur);
+    const chip=document.createElement('div');
+    chip.className='min-chip'+(state.startMin===s?' sel':'')+(valid?'':' disabled');
+    chip.textContent=':'+String(m).padStart(2,'0');
+    if(valid) chip.onclick=()=>{state.startMin=s;renderAll();};
+    minGrid.appendChild(chip);
+  }
+  el.appendChild(minGrid);
+}
+
+// Reservas/bloqueos que aplican a un día concreto (sin day = recurrente todos los días)
+function bookingsForDay(roomId,dayIdx){
+  return (bookings[roomId]||[]).filter(b=>b.day===undefined||b.day===days[dayIdx].iso);
+}
+function hasConflict(start,end){
+  return bookingsForDay(state.roomId,state.dayIdx).some(b=>start<b.end && end>b.start);
+}
+
+function renderBookings(){
+  const el=document.getElementById('bookingsList');
+  document.getElementById('bkRoom').textContent=roomById(state.roomId).name;
+  const bks=bookingsForDay(state.roomId,state.dayIdx);
+  if(bks.length===0){el.innerHTML='<div class="empty">Sala libre todo el día ✦</div>';return;}
+  el.innerHTML='';
+  bks.slice().sort((a,b)=>a.start-b.start).forEach(b=>{
+    const isBlock=b.blocked;
+    const div=document.createElement('div');div.className='booking';
+    div.style.justifyContent='space-between';
+    div.innerHTML=`<div style="display:flex;align-items:center;gap:10px">
+      <span class="dot" style="${isBlock?'background:var(--navy)':b.mine?'background:var(--ok)':''}"></span>
+      <div><div class="bt">${fmtT(b.start)} – ${fmtT(b.end)}</div>
+      <div class="bm">${isBlock?'🔒 ':''}${esc(b.who)}</div></div></div>
+      ${b.mine?`<button class="bi-del" style="background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--bad);font-size:12px;font-weight:600;cursor:pointer" onclick="cancelBooking(${state.roomId},'${b.id}')">Cancelar</button>`:''}`;
+    el.appendChild(div);
+  });
+}
+
+/* ----- Monedero ----- */
+function totalMinutes(){return wallet.reduce((s,l)=>s+l.minutes,0);}
+
+function renderWallet(){
+  document.getElementById('walletTotal').textContent=fmtH(totalMinutes());
+  const el=document.getElementById('lotsList'); el.innerHTML='';
+  const sorted=wallet.slice().sort((a,b)=>a.expiry.localeCompare(b.expiry));
+  if(sorted.length===0){el.innerHTML='<div class="lot"><span class="lt">Sin saldo. Recarga un bono.</span></div>';}
+  sorted.forEach(l=>{
+    const soon=daysUntil(l.expiry)<=7; // aviso ~1 semana antes
+    const div=document.createElement('div');
+    div.className='lot'+(soon?' expiring':'');
+    div.innerHTML=`<div><span class="lt">Lote de tiempo</span>
+        <span class="exp">${soon?'⚠ ':''}Caduca el ${fmtDate(l.expiry)}</span></div>
+      <div class="lr">${fmtH(l.minutes)}</div>`;
+    el.appendChild(div);
+  });
+  // Vales de bloque (saldo aparte, solo para mañana/tarde/día)
+  vouchers.slice().sort((a,b)=>a.expiry.localeCompare(b.expiry)).forEach(v=>{
+    const soon=daysUntil(v.expiry)<=7;
+    const div=document.createElement('div');
+    div.className='lot'+(soon?' expiring':'');
+    div.innerHTML=`<div><span class="lt">🎟 Vale para bloques</span>
+        <span class="exp">${soon?'⚠ ':''}Caduca el ${fmtDate(v.expiry)} · solo mañana/tarde/día</span></div>
+      <div class="lr">${v.euros.toFixed(2)} €</div>`;
+    el.appendChild(div);
+  });
+}
+
+/* FEFO: calcula de qué lotes saldría el tiempo, sin modificar nada */
+function planConsumption(mins){
+  const sorted=wallet.slice().sort((a,b)=>a.expiry.localeCompare(b.expiry));
+  let need=mins; const plan=[];
+  for(const l of sorted){
+    if(need<=0)break;
+    const take=Math.min(l.minutes,need);
+    if(take>0){plan.push({lot:l,take});need-=take;}
+  }
+  return {plan,shortfall:need};
+}
+
+/* ----- Resumen ----- */
+function renderSummary(){
+  const box=document.getElementById('summaryBox');
+  const btn=document.getElementById('confirmBtn');
+  const dur=currentDuration();
+  const room=roomById(state.roomId);
+
+  if(state.startMin===null){
+    box.innerHTML='<div class="empty">Elige una hora de inicio para ver el resumen.</div>';
+    btn.disabled=true;btn.textContent='Confirmar reserva';return;
+  }
+  const end=state.startMin+dur;
+
+  // --- Bloque grande = PRODUCTO a precio fijo (no monedero) ---
+  if(state.bigBlock){
+    const price=blockPrice();
+    const label = state.bigBlock==="MORNING"?"Mañana entera":state.bigBlock==="AFTERNOON"?"Tarde entera":"Día entero";
+    const vt=voucherTotal();
+    const useV=Math.min(vt,price);      // se aplica el vale automáticamente
+    const toPay=price-useV;
+    const valeRows = useV>0
+      ? `<div class="sum-row"><span>Precio del bloque</span><span>${price.toFixed(2)} €</span></div>
+         <div class="sum-row" style="color:var(--teal-dark)"><span>🎟 Tu vale de bloques</span><span>−${useV.toFixed(2)} €</span></div>
+         <div class="sum-row total"><span>A pagar</span><span>${toPay.toFixed(2)} € ${toPay>0?'+IVA':''}</span></div>`
+      : `<div class="sum-row total"><span>Precio cerrado</span><span>${price.toFixed(2)} € +IVA</span></div>`;
+    box.innerHTML=`<div class="summary">
+      <div class="sum-row"><span>Sala</span><span><b>${room.name}</b></span></div>
+      <div class="sum-row"><span>Día</span><span>${days[state.dayIdx].w} ${days[state.dayIdx].n} ${days[state.dayIdx].m}</span></div>
+      <div class="sum-row"><span>Horario</span><span>${fmtT(state.startMin)} – ${fmtT(end)} · ${label}</span></div>
+      ${valeRows}
+      <div class="alloc">Los bloques son producto a precio cerrado (ya con su descuento). Se pagan con Stripe; <b>no</b> descuentan del monedero de tiempo.</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:10px;border-top:1px solid #bcdfe8;padding-top:8px">
+        ⓘ Cancela con 24 h o más y recibes un vale por el importe para otro bloque (caduca en 30 días) — sirve para moverlo de fecha. Con menos de 24 h, no se reembolsa.</div>
+    </div>`;
+    btn.textContent = toPay>0 ? `Pagar ${toPay.toFixed(2)} € y reservar` : 'Reservar con tu vale';
+    btn.disabled=false;return;
+  }
+
+  const {plan,shortfall}=planConsumption(dur);
+  const canWallet = shortfall===0;
+  const euros = sueltaEuros(dur);
+
+  // Método de pago efectivo (automático si no se ha tocado)
+  let method = state.payMethod || (canWallet?'monedero':'suelta');
+  if(method==='monedero' && !canWallet) method='suelta';
+
+  // Selector de método
+  const payToggle=`<div style="display:flex;gap:8px;margin-bottom:12px">
+    <div onclick="setPay('monedero')" style="flex:1;text-align:center;cursor:${canWallet?'pointer':'not-allowed'};
+      border:1.5px solid ${method==='monedero'?'var(--teal)':'var(--line)'};
+      background:${method==='monedero'?'var(--teal-light)':'#fff'};opacity:${canWallet?1:.45};
+      border-radius:11px;padding:9px 6px">
+      <div style="font-weight:700;font-size:13px;color:var(--navy)">Monedero</div>
+      <div style="font-size:11px;color:var(--muted)">${canWallet?'descuenta '+fmtH(dur):'saldo insuficiente'}</div>
+    </div>
+    <div onclick="setPay('suelta')" style="flex:1;text-align:center;cursor:pointer;
+      border:1.5px solid ${method==='suelta'?'var(--gold)':'var(--line)'};
+      background:${method==='suelta'?'var(--gold-soft)':'#fff'};border-radius:11px;padding:9px 6px">
+      <div style="font-weight:700;font-size:13px;color:var(--navy)">Hora suelta</div>
+      <div style="font-size:11px;color:var(--muted)">${euros.toFixed(2)} € +IVA</div>
+    </div>
+  </div>`;
+
+  const head=`<div class="sum-row"><span>Sala</span><span><b>${room.name}</b></span></div>
+    <div class="sum-row"><span>Día</span><span>${days[state.dayIdx].w} ${days[state.dayIdx].n} ${days[state.dayIdx].m}</span></div>
+    <div class="sum-row"><span>Horario</span><span>${fmtT(state.startMin)} – ${fmtT(end)}</span></div>`;
+
+  let body, ok;
+  if(method==='monedero'){
+    let allocHtml = plan.length>1
+      ? '<div class="alloc">Se reparte entre lotes:<br>'+plan.map(p=>`• <b>${fmtH(p.take)}</b> del lote que caduca el ${fmtDate(p.lot.expiry)}`).join('<br>')+'</div>'
+      : `<div class="alloc">Se descuenta del lote que caduca el ${fmtDate(plan[0].lot.expiry)}.</div>`;
+    body=`<div class="sum-row total"><span>Se descuenta del monedero</span><span>${fmtH(dur)}</span></div>
+      ${allocHtml}
+      <div class="sum-row" style="margin-top:8px;color:var(--muted);font-size:12px">
+        <span>Saldo tras la reserva</span><span>${fmtH(totalMinutes()-dur)}</span></div>`;
+    ok=true;
+    btn.textContent='Confirmar reserva';
+  }else{
+    body=`<div class="sum-row"><span>Tiempo</span><span>${fmtH(dur)} × ${SUELTA_RATE.toFixed(2)} €/h</span></div>
+      <div class="sum-row total"><span>Pago único (Stripe)</span><span>${euros.toFixed(2)} € +IVA</span></div>
+      <div class="alloc">Pago por esta sesión. No deja saldo en el monedero.</div>`;
+    ok=true;
+    btn.textContent=`Pagar ${euros.toFixed(2)} € y reservar`;
+  }
+
+  box.innerHTML=`<div class="summary${ok?'':' error'}">${head}${payToggle}${body}
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px;border-top:1px solid #bcdfe8;padding-top:8px">
+      ⓘ Cancela con 24 h o más de antelación y recuperas el tiempo en tu monedero. Con menos de 24 h, no se devuelve.
+    </div></div>`;
+  btn.disabled=!ok;
+}
+
+function setPay(m){
+  if(m==='monedero'){const {shortfall}=planConsumption(currentDuration());if(shortfall>0)return;}
+  state.payMethod=m;renderSummary();
+}
+
+let bookingSeq=1;
+function confirmBooking(){
+  const dur=currentDuration();
+  if(state.startMin===null)return;
+  const end0=state.startMin+dur;
+
+  // Bloque grande = producto a precio fijo (pago Stripe, no monedero)
+  if(state.bigBlock){
+    const price=blockPrice();
+    const useV=Math.min(voucherTotal(),price);
+    const toPay=price-useV;
+    if(useV>0) spendVouchers(useV);
+    bookings[state.roomId].push({
+      id:'bk'+(bookingSeq++), start:state.startMin, end:end0,
+      who:"Tu reserva ✓", day:days[state.dayIdx].iso, mine:true,
+      paid:{type:'bloque', euros:price, minutes:dur}   // si se cancela, vuelve el importe completo como vale
+    });
+    toast(toPay>0
+      ? `Pagado ${toPay.toFixed(2)} €${useV>0?' (vale aplicado: −'+useV.toFixed(2)+' €)':''} · bloque reservado`
+      : `Bloque reservado con tu vale (−${useV.toFixed(2)} €) ✓`);
+    state.bigBlock=null; resetStart(); renderAll(); return;
+  }
+
+  const canWallet = planConsumption(dur).shortfall===0;
+  let method = state.payMethod || (canWallet?'monedero':'suelta');
+  if(method==='monedero' && !canWallet) method='suelta';
+
+  const end=state.startMin+dur;
+  let paid;
+
+  if(method==='monedero'){
+    const {plan,shortfall}=planConsumption(dur);
+    if(shortfall>0){toast("Saldo insuficiente",true);return;}
+    plan.forEach(p=>{p.lot.minutes-=p.take;});
+    paid={type:'bono', parts:plan.map(p=>({minutes:p.take,expiry:p.lot.expiry}))};
+    wallet=wallet.filter(l=>l.minutes>0);
+    toast(`Reservado ${fmtT(state.startMin)}–${fmtT(end)} · ${roomById(state.roomId).name}`);
+  }else{
+    paid={type:'suelta', minutes:dur, euros:sueltaEuros(dur)};
+    toast(`Pagado ${sueltaEuros(dur).toFixed(2)} € · reserva confirmada`);
+  }
+
+  bookings[state.roomId].push({
+    id:'bk'+(bookingSeq++), start:state.startMin, end,
+    who:"Tu reserva ✓", day:days[state.dayIdx].iso, mine:true, paid
+  });
+
+  state.bigBlock=null; resetStart();
+  renderAll();
+}
+
+/* ----- Cancelación (24h) ----- */
+function cancelBooking(roomId,id){
+  const arr=bookings[roomId]||[];
+  const b=arr.find(x=>x.id===id);
+  if(!b)return;
+  const start=new Date(b.day+'T00:00:00');
+  start.setMinutes(b.start);
+  const hours=(start-NOW)/3600000;
+
+  bookings[roomId]=arr.filter(x=>x.id!==id);
+
+  if(hours>=24){
+    if(b.paid && b.paid.type==='bono'){
+      b.paid.parts.forEach(p=>{
+        const lot=wallet.find(l=>l.expiry===p.expiry);
+        if(lot) lot.minutes+=p.minutes;
+        else wallet.push({id:lotSeq++,minutes:p.minutes,expiry:p.expiry});
+      });
+      toast(`Cancelada. Te devolvemos ${fmtH(b.end-b.start)} al monedero ✓`);
+    }else if(b.paid && b.paid.type==='suelta'){
+      wallet.push({id:lotSeq++,minutes:b.paid.minutes,expiry:isoPlusDays(REFUND_DAYS)});
+      toast(`Cancelada. Te abonamos ${fmtH(b.paid.minutes)} como saldo (caduca en ${REFUND_DAYS} días) ✓`);
+    }else if(b.paid && b.paid.type==='bloque'){
+      // Vale por el importe, válido solo para otros bloques (también sirve para "mover" de fecha)
+      vouchers.push({id:voucherSeq++, euros:b.paid.euros, expiry:isoPlusDays(REFUND_DAYS)});
+      toast(`Cancelada. Tienes un vale de ${b.paid.euros.toFixed(2)} € para otro bloque (caduca en ${REFUND_DAYS} días) ✓`);
+    }else{
+      toast("Reserva cancelada");
+    }
+  }else{
+    toast(`Cancelada fuera de plazo (menos de 24 h): no se devuelve el tiempo`,true);
+  }
+  renderAll();
+}
+
+/* ----- Contacto / modalidades especiales ----- */
+const contactData={
+  fijas:{t:'Modalidades fijas / mensualidades',x:'¿Quieres una sala fija un día y hora cada semana (por ejemplo, todos los martes por la mañana) durante una temporada? Escríbenos y te hacemos una propuesta a medida.'},
+  grupos:{t:'¿Sesiones grupales?',x:'Las reservas de la app son individuales o de pareja. Para grupos, escríbenos: entre semana solo aceptamos grupos a última hora de la tarde (tipo mindfulness); los fines de semana, sin problema.'},
+  incidencia:{t:'Reportar una incidencia',x:'¿Algo no ha ido bien con tu reserva o con la sala? Cuéntanoslo por aquí y lo resolvemos lo antes posible.'}
+};
+function openContact(kind){
+  const d=contactData[kind];
+  document.getElementById('contactTitle').textContent=d.t;
+  document.getElementById('contactText').textContent=d.x;
+  document.getElementById('contactBg').classList.add('show');
+}
+function closeContact(){document.getElementById('contactBg').classList.remove('show');}
+function contactToast(via){closeContact();toast(via==='WhatsApp'?'Abriría WhatsApp (demo)':'Abriría tu email (demo)');}
+
+/* ----- Recarga ----- */
+function openRecarga(){
+  const el=document.getElementById('bonoList');el.innerHTML='';
+  bonos.forEach(b=>{
+    const div=document.createElement('div');div.className='bono';
+    div.innerHTML=`<div><div class="bl">Bono ${b.h} h</div>
+        <div class="bsub">${fmtH(b.h*60)} de saldo · caduca a los ${b.days||30} días</div></div>
+      <div class="bp"><div class="bprice">${b.price.toFixed(2)} €</div>
+        <div class="bhour">${b.perHour.toFixed(2)} €/h</div></div>`;
+    div.onclick=()=>addBono(b);
+    el.appendChild(div);
+  });
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeRecarga(){document.getElementById('modalBg').classList.remove('show');}
+function addBono(b){
+  const iso=isoPlusDays(b.days||30); // caduca a los 30 días de la compra
+  wallet.push({id:lotSeq++,minutes:b.h*60,expiry:iso});
+  closeRecarga();
+  toast(`Bono de ${b.h} h añadido (caduca ${fmtDate(iso)})`);
+  renderAll();
+}
+
+/* ----- Panel de gestora ----- */
+let blkSeq=1;
+function toggleAdmin(){
+  state.adminMode=!state.adminMode;
+  document.getElementById('adminToggle').classList.toggle('on',state.adminMode);
+  document.getElementById('adminPanel').classList.toggle('show',state.adminMode);
+  if(state.adminMode) renderAdmin();
+}
+function fillBlkSelects(){
+  const from=document.getElementById('blkFrom'), to=document.getElementById('blkTo');
+  if(from.options.length) return; // ya rellenos
+  for(let t=OPEN_MIN;t<=CLOSE_MIN;t+=5){
+    const o1=new Option(fmtT(t),t), o2=new Option(fmtT(t),t);
+    from.add(o1); to.add(o2);
+  }
+  from.value=8*60; to.value=14*60+30;
+}
+function addBlock(kind){
+  const b = kind==="MORNING"?MORNING:kind==="AFTERNOON"?AFTERNOON:FULLDAY;
+  pushBlock(state.roomId,b.start,b.end);
+}
+function addBlockCustom(){
+  const s=+document.getElementById('blkFrom').value, e=+document.getElementById('blkTo').value;
+  if(e<=s){toast("La hora final debe ser posterior",true);return;}
+  pushBlock(state.roomId,s,e);
+}
+function addBlockAllRooms(){
+  rooms.forEach(r=>{ if(!r.blocked) pushBlockSilent(r.id,FULLDAY.start,FULLDAY.end); });
+  toast("Centro cerrado ese día · 4 salas");
+  renderAll();renderAdmin();
+}
+function pushBlock(roomId,start,end){
+  // evitar choque con reservas reales de usuarios
+  const clash=bookingsForDay(roomId,state.dayIdx).some(b=>!b.blocked && start<b.end && end>b.start);
+  if(clash){toast("Hay una reserva en esa franja. Avisa al terapeuta antes.",true);return;}
+  pushBlockSilent(roomId,start,end);
+  toast(`Bloqueado ${fmtT(start)}–${fmtT(end)} · ${roomById(roomId).name}`);
+  renderAll();renderAdmin();
+}
+function pushBlockSilent(roomId,start,end){
+  bookings[roomId].push({id:'blk'+(blkSeq++),start,end,who:"No disponible",blocked:true,day:days[state.dayIdx].iso});
+}
+function removeBlock(roomId,id){
+  bookings[roomId]=bookings[roomId].filter(b=>b.id!==id);
+  renderAll();renderAdmin();
+}
+function renderAdmin(){
+  document.getElementById('adminRoom').textContent=roomById(state.roomId).name;
+  const d=days[state.dayIdx];
+  document.getElementById('adminDay').textContent=`${d.w} ${d.n} ${d.m}`;
+  // lista de bloqueos de la gestora (todas las salas, este día)
+  const el=document.getElementById('blkList'); el.innerHTML='';
+  const items=[];
+  rooms.forEach(r=>{
+    bookingsForDay(r.id,state.dayIdx).filter(b=>b.blocked && b.id).forEach(b=>{
+      items.push({room:r,b});
+    });
+  });
+  if(items.length===0){el.innerHTML='<div class="empty" style="padding:6px">Sin bloqueos este día.</div>';return;}
+  items.sort((a,b)=>a.room.id-b.room.id||a.b.start-b.b.start).forEach(({room,b})=>{
+    const div=document.createElement('div');div.className='blk-item';
+    div.innerHTML=`<div><span class="bi-info">${room.name}</span>
+        <span class="bi-sub"> · ${fmtT(b.start)}–${fmtT(b.end)}</span></div>
+      <button class="bi-del" onclick="removeBlock(${room.id},'${b.id}')">Quitar</button>`;
+    el.appendChild(div);
+  });
+}
+
+/* ----- Helpers ----- */
+function roomById(id){return rooms.find(r=>r.id===id);}
+function fmtT(m){const h=Math.floor(m/60),mm=m%60;return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;}
+function fmtH(m){const h=Math.floor(m/60),mm=Math.round(m%60);
+  if(h===0)return `${mm}m`;
+  return mm===0?`${h}h`:`${h}h ${String(mm).padStart(2,'0')}m`;}
+function fmtDate(iso){const[y,mo,d]=iso.split('-');const mn=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return `${parseInt(d)} ${mn[parseInt(mo)-1]}`;}
+function daysUntil(iso){const t=new Date(NOW);t.setHours(0,0,0,0);const e=new Date(iso);return Math.round((e-t)/86400000);}
+let toastT;
+function toast(msg,bad){const el=document.getElementById('toast');el.textContent=msg;
+  el.className='toast show'+(bad?' bad':'');clearTimeout(toastT);
+  toastT=setTimeout(()=>el.className='toast'+(bad?' bad':''),2800);}
+
+/* ----- Persistencia local (modo demo) ----- */
+const STORE_KEY='eib-demo-v1';
+function saveDemo(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({wallet,vouchers,bookings,lotSeq,voucherSeq,bookingSeq,blkSeq}));
+  }catch(e){/* navegación privada, etc. */}
+}
+function loadDemo(){
+  try{
+    const s=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(!s)return;
+    wallet=(s.wallet||[]).filter(l=>l.minutes>0 && daysUntil(l.expiry)>=0);       // purga lotes caducados
+    vouchers=(s.vouchers||[]).filter(v=>v.euros>0.004 && daysUntil(v.expiry)>=0); // purga vales caducados
+    Object.keys(s.bookings||{}).forEach(k=>{bookings[k]=s.bookings[k];});
+    lotSeq=s.lotSeq||lotSeq; voucherSeq=s.voucherSeq||voucherSeq;
+    bookingSeq=s.bookingSeq||bookingSeq; blkSeq=s.blkSeq||blkSeq;
+  }catch(e){}
+}
+function resetDemo(){localStorage.removeItem(STORE_KEY);location.reload();}
+
+function renderAll(){
+  renderRooms();renderDays();renderBigBlocks();renderDurDisplay();
+  renderTimes();renderBookings();renderWallet();renderSummary();
+  if(state.adminMode) renderAdmin();
+  saveDemo();
+}
+loadDemo();
+fillBlkSelects();
+renderAll();
+</script>
+</body>
+</html>

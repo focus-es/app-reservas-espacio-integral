@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro · Espacio Integral Bilbao</title>
+<style>
+  :root{
+    --navy:#15263d;--navy-soft:#1f3650;--teal:#2fa3bd;--teal-dark:#247f93;--teal-light:#e3f1f5;
+    --bg:#f4f7f8;--card:#fff;--line:#e4eaec;--ink:#26333f;--muted:#7a8893;
+    --gold:#c19a5b;--gold-soft:#f6efe1;--ok:#3a9d6e;--bad:#c0584f;
+    --radius:18px;--shadow:0 6px 24px rgba(21,38,61,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  header{background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(21,38,61,.04)}
+  .head-row{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:14px 16px}
+  .brand svg{width:38px;height:38px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .t1{font-weight:800;font-size:15px;color:var(--navy)}
+  .t2{font-weight:800;font-size:15px;color:var(--teal)}
+
+  .demo-banner{background:var(--gold-soft);color:#7a5a22;font-size:11.5px;text-align:center;
+    padding:7px;border-radius:10px;margin:16px 0;border:1px solid #ecdcbd}
+
+  /* Progress */
+  .steps{display:flex;align-items:center;gap:6px;margin:18px 0 6px}
+  .step-dot{flex:1;height:5px;border-radius:3px;background:var(--line);transition:.3s}
+  .step-dot.done{background:var(--teal)}
+  .step-label{font-size:12px;color:var(--muted);text-align:center;margin-bottom:16px;font-weight:600}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:22px 20px;box-shadow:var(--shadow)}
+  .card h1{font-size:20px;color:var(--navy);margin-bottom:4px}
+  .card .sub{font-size:13.5px;color:var(--muted);margin-bottom:20px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px}
+  .field label .opt{color:var(--muted);font-weight:400}
+  .field input{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;
+    font-size:15px;color:var(--ink);transition:.15s;background:#fff;font-family:inherit}
+  .field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,163,189,.12)}
+  .field input.bad{border-color:var(--bad)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+  /* Contract */
+  .contract{border:1.5px solid var(--line);border-radius:12px;background:#fbfcfd;
+    padding:14px 16px;max-height:240px;overflow-y:auto;font-size:12.5px;line-height:1.6;color:#42505c}
+  .contract h3{font-size:13px;color:var(--navy);margin:12px 0 4px}
+  .contract h3:first-child{margin-top:0}
+  .contract p{margin-bottom:6px}
+  .scroll-note{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 14px}
+
+  .check{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .check:last-of-type{border-bottom:none}
+  .check input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--teal);cursor:pointer}
+  .check label{font-size:13px;color:var(--ink);cursor:pointer}
+  .check a{color:var(--teal-dark);font-weight:600}
+
+  .sign{margin-top:14px;background:var(--teal-light);border:1px solid #c5e3eb;border-radius:12px;padding:14px}
+  .sign label{font-size:12.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:6px}
+  .sign input{width:100%;border:1.5px solid #bcdfe8;border-radius:10px;padding:10px 12px;
+    font-size:15px;font-family:'Brush Script MT',cursive;background:#fff}
+
+  .nav{display:flex;gap:10px;margin-top:22px}
+  .btn{flex:1;border:none;border-radius:13px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn-prim{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(47,163,189,.3)}
+  .btn-prim:hover{background:var(--teal-dark)}
+  .btn-prim:disabled{background:#b9c4cb;box-shadow:none;cursor:not-allowed}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);flex:0 0 100px}
+  .btn-ghost:hover{border-color:var(--navy)}
+
+  /* Confirmation */
+  .done-icon{width:72px;height:72px;border-radius:50%;background:var(--teal-light);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:36px}
+  .center{text-align:center}
+  .codebox{background:linear-gradient(135deg,var(--navy),var(--navy-soft));color:#fff;
+    border-radius:14px;padding:18px;margin:18px 0;text-align:center}
+  .codebox .cl{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#9fb4c9}
+  .codebox .cv{font-size:15px;color:#cfe0ec;margin-top:6px;line-height:1.5}
+  .next-list{text-align:left;background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:6px}
+  .next-list .ni{display:flex;gap:10px;font-size:13.5px;margin:8px 0;color:var(--ink)}
+  .next-list .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .err-msg{color:var(--bad);font-size:12.5px;margin-top:8px;font-weight:600;display:none}
+  .err-msg.show{display:block}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Espacio Integral">
+        <g transform="rotate(-38 50 50)">
+          <rect x="30" y="6"  width="40" height="58" rx="20" fill="none" stroke="#15263d" stroke-width="11"/>
+          <rect x="30" y="40" width="40" height="58" rx="20" fill="none" stroke="#2fa3bd" stroke-width="11"/>
+        </g>
+      </svg>
+      <div><div class="t1">Espacio</div><div class="t2">Integral</div></div>
+    </div>
+    <a href="index.html" style="margin-left:auto;font-size:12px;color:var(--teal-dark);font-weight:700;text-decoration:none">‹ Reservas</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="demo-banner">Prototipo de registro · el texto del contrato es un borrador de ejemplo, a revisar legalmente</div>
+
+  <div class="steps">
+    <div class="step-dot done" id="d0"></div>
+    <div class="step-dot" id="d1"></div>
+    <div class="step-dot" id="d2"></div>
+    <div class="step-dot" id="d3"></div>
+  </div>
+  <div class="step-label" id="stepLabel">Paso 1 de 4 · Tu cuenta</div>
+
+  <!-- STEP 1: CUENTA -->
+  <div class="card" id="step0">
+    <h1>Crea tu cuenta</h1>
+    <div class="sub">Bienvenida/o a Espacio Integral. Empecemos por tus datos de acceso.</div>
+    <div class="field">
+      <label>Nombre y apellidos</label>
+      <input id="f_name" type="text" placeholder="Ej. María Pérez García" oninput="validate()">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="f_email" type="email" placeholder="tucorreo@email.com" oninput="validate()">
+    </div>
+    <div class="field">
+      <label>Teléfono</label>
+      <input id="f_phone" type="tel" placeholder="6XX XXX XXX" oninput="validate()">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Contraseña</label>
+        <input id="f_pass" type="password" placeholder="Mínimo 8 caracteres" oninput="validate()">
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <input id="f_pass2" type="password" placeholder="Repite" oninput="validate()">
+      </div>
+    </div>
+    <div class="err-msg" id="err0"></div>
+    <div class="nav">
+      <button class="btn btn-prim" id="next0" onclick="goTo(1)">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: FACTURACIÓN -->
+  <div class="card" id="step1" style="display:none">
+    <h1>Datos de facturación</h1>
+    <div class="sub">Los necesitamos para poder emitirte factura con IVA de tus bonos y sesiones.</div>
+    <div class="field">
+      <label>Nombre o razón social</label>
+      <input id="f_fiscal" type="text" placeholder="Nombre fiscal o empresa" oninput="validate()">
+    </div>
+    <div class="field">
+      <label>NIF / CIF</label>
+      <input id="f_nif" type="text" placeholder="12345678A" oninput="validate()">
+    </div>
+    <div class="field">
+      <label>Dirección fiscal</label>
+      <input id="f_addr" type="text" placeholder="Calle y número" oninput="validate()">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Código postal</label>
+        <input id="f_cp" type="text" placeholder="48001" oninput="validate()">
+      </div>
+      <div class="field">
+        <label>Localidad</label>
+        <input id="f_city" type="text" placeholder="Bilbao" oninput="validate()">
+      </div>
+    </div>
+    <div class="err-msg" id="err1"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(0)">Atrás</button>
+      <button class="btn btn-prim" id="next1" onclick="goTo(2)">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: CONTRATO -->
+  <div class="card" id="step2" style="display:none">
+    <h1>Condiciones y firma</h1>
+    <div class="sub">Lee y acepta las condiciones del centro. Esto sustituye al contrato en papel.</div>
+
+    <div class="contract" id="contractBox" onscroll="onContractScroll()">
+      <h3>Condiciones Generales de Uso — Espacio Integral Bilbao (borrador)</h3>
+      <p><b>1. Objeto.</b> Estas condiciones regulan el alquiler por horas de las salas de Espacio Integral Bilbao a través de la aplicación de reservas, mediante un sistema de saldo de tiempo (bonos) y sesiones sueltas.</p>
+
+      <h3>2. Bonos y saldo de tiempo</h3>
+      <p>Los bonos se cargan como saldo de tiempo que se descuenta según la duración real de cada reserva. Cada bono caduca a los <b>30 días naturales</b> de su compra. El tiempo no consumido a la fecha de caducidad <b>se pierde</b>. Se avisará aproximadamente una semana antes del vencimiento. El consumo se realiza siempre desde el bono con la caducidad más próxima.</p>
+
+      <h3>3. Reservas, duración y horario</h3>
+      <p>El horario del centro es de 08:00 a 21:00. Las reservas tienen una duración mínima de 60 minutos, ampliable en tramos de 10 minutos, además de bloques de mañana, tarde o día completo. Cada persona incluye su propio tiempo de preparación y recogida dentro de su reserva. Se podrá reservar con un máximo de 3 meses de antelación.</p>
+
+      <h3>4. Cancelaciones y modificaciones</h3>
+      <p>Las cancelaciones y modificaciones realizadas con <b>24 horas o más</b> de antelación devuelven el tiempo al saldo de la persona usuaria (no se devuelve dinero). El tiempo procedente de un bono conserva su caducidad original; las devoluciones de sesiones sueltas caducan a los 30 días. Los bloques (mañana, tarde o día) cancelados en plazo generan un vale por el importe pagado, válido únicamente para reservar otros bloques, con caducidad de 30 días; este vale permite también cambiar el bloque de fecha. Con menos de 24 horas de antelación, el tiempo reservado no se recupera.</p>
+
+      <h3>5. Pagos</h3>
+      <p>Los pagos se realizan a través de Stripe, con el IVA incluido en el precio mostrado. La factura será emitida por Espacio Integral Bilbao. También podrá recargarse saldo mediante otros medios acordados con el centro.</p>
+
+      <h3>6. Código de acceso</h3>
+      <p>Cada persona usuaria recibe un <b>código de acceso personal e intransferible</b> para la entrada al centro. Está prohibido cederlo o compartirlo. El mal uso del código podrá conllevar la baja del servicio.</p>
+
+      <h3>7. Normas de la casa</h3>
+      <p>Se ruega respetar los horarios reservados, dejar la sala recogida y en silencio para el resto de profesionales, no consumir el tiempo de otras reservas y comunicar cualquier incidencia a través de la propia aplicación. El centro es un espacio compartido de trabajo terapéutico; se espera un trato cuidadoso del material y de las instalaciones.</p>
+
+      <h3>8. Liberación de responsabilidad</h3>
+      <p>Cada persona usuaria declara ser <b>profesional independiente</b> y único responsable de su actividad, de sus clientes y de las consecuencias de los servicios que preste en las salas. Espacio Integral Bilbao se limita al alquiler de espacios y <b>no asume responsabilidad alguna</b> por la actividad profesional desarrollada en ellos, ni por daños, pérdidas o sustracciones de objetos personales o material propio depositados en el centro. La persona usuaria responderá de los daños que ella o sus clientes causen a las instalaciones o al material del centro durante su reserva. Esta liberación no alcanza los daños derivados de dolo o negligencia grave del centro, conforme a la legislación vigente.</p>
+
+      <h3>9. Protección de datos (RGPD)</h3>
+      <p>Los datos facilitados se tratan conforme al Reglamento (UE) 2016/679 y se alojan en servidores de la Unión Europea. La finalidad es la gestión de reservas, pagos y facturación. La persona usuaria puede ejercer sus derechos de acceso, rectificación y supresión escribiendo al centro. No se cederán datos a terceros salvo obligación legal o para la prestación del servicio (p. ej. pasarela de pago).</p>
+
+      <p style="color:var(--muted);margin-top:10px">— Fin del documento (borrador de ejemplo) —</p>
+    </div>
+    <div class="scroll-note" id="scrollNote">↓ Desplázate hasta el final para poder aceptar</div>
+
+    <div id="checksWrap" style="opacity:.5;pointer-events:none">
+      <div class="check">
+        <input type="checkbox" id="c_use" onchange="validate()">
+        <label for="c_use">He leído y acepto las <a>condiciones generales de uso</a>.</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="c_cancel" onchange="validate()">
+        <label for="c_cancel">Acepto la <a>política de cancelación</a> (24 h de antelación).</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="c_house" onchange="validate()">
+        <label for="c_house">Acepto las <a>normas de la casa</a>.</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="c_resp" onchange="validate()">
+        <label for="c_resp">Acepto la <a>liberación de responsabilidad</a>: soy profesional independiente y responsable de mi actividad.</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="c_priv" onchange="validate()">
+        <label for="c_priv">He leído la <a>política de privacidad</a> y consiento el tratamiento de mis datos (RGPD).</label>
+      </div>
+      <div class="sign">
+        <label>Firma — escribe tu nombre completo para firmar</label>
+        <input id="f_sign" type="text" placeholder="Tu nombre y apellidos" oninput="validate()">
+      </div>
+    </div>
+
+    <div class="err-msg" id="err2"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="goTo(1)">Atrás</button>
+      <button class="btn btn-prim" id="next2" onclick="finish()">Crear cuenta</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: CONFIRMACIÓN -->
+  <div class="card center" id="step3" style="display:none">
+    <div class="done-icon">✓</div>
+    <h1>¡Cuenta creada!</h1>
+    <div class="sub" id="welcomeMsg">Bienvenida/o a Espacio Integral.</div>
+
+    <div class="codebox">
+      <div class="cl">Tu código de acceso</div>
+      <div class="cv">Te lo asignaremos a mano y lo verás aquí en tu perfil en cuanto lo tengamos listo. Te avisaremos por email.</div>
+    </div>
+
+    <div class="next-list">
+      <div class="ni"><span class="num">1</span><div>Recibirás un email de confirmación y tu código personal de acceso.</div></div>
+      <div class="ni"><span class="num">2</span><div>Compra un bono o reserva una sesión suelta para empezar.</div></div>
+      <div class="ni"><span class="num">3</span><div>Reserva tu sala y tu tiempo desde la app. ¡Listo!</div></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-prim" onclick="location.href='index.html'">Ir a reservar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let cur=0;
+const labels=['Paso 1 de 4 · Tu cuenta','Paso 2 de 4 · Facturación','Paso 3 de 4 · Condiciones y firma','¡Listo!'];
+const $=id=>document.getElementById(id);
+
+function show(n){
+  [0,1,2,3].forEach(i=>$('step'+i).style.display = i===n?'':'none');
+  [0,1,2,3].forEach(i=>$('d'+i).classList.toggle('done', i<=n));
+  $('stepLabel').textContent=labels[n];
+  cur=n; validate();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goTo(n){
+  if(n>cur && !stepValid(cur)){ flagError(cur); return; }
+  show(n);
+}
+
+function emailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+
+// Validación real de NIF: DNI (con letra de control), NIE o CIF
+function nifOk(v){
+  v=v.toUpperCase().replace(/[\s-]/g,'');
+  const letters='TRWAGMYFPDXBNJZSQVHLCKE';
+  if(/^\d{8}[A-Z]$/.test(v))                     // DNI
+    return v[8]===letters[parseInt(v.slice(0,8))%23];
+  if(/^[XYZ]\d{7}[A-Z]$/.test(v)){               // NIE
+    const n=parseInt({X:'0',Y:'1',Z:'2'}[v[0]]+v.slice(1,8));
+    return v[8]===letters[n%23];
+  }
+  return /^[ABCDEFGHJKLMNPQRSUVW]\d{7}[0-9A-J]$/.test(v); // CIF (formato)
+}
+
+function stepValid(n){
+  if(n===0){
+    return $('f_name').value.trim().length>2 && emailOk($('f_email').value.trim())
+      && $('f_phone').value.trim().length>=6
+      && $('f_pass').value.length>=8 && $('f_pass').value===$('f_pass2').value;
+  }
+  if(n===1){
+    return $('f_fiscal').value.trim() && nifOk($('f_nif').value.trim())
+      && $('f_addr').value.trim() && $('f_cp').value.trim().length>=4 && $('f_city').value.trim();
+  }
+  if(n===2){
+    return contractRead && $('c_use').checked && $('c_cancel').checked
+      && $('c_house').checked && $('c_resp').checked && $('c_priv').checked
+      && $('f_sign').value.trim().length>2;
+  }
+  return true;
+}
+
+function flagError(n){
+  const msgs={
+    0:'Revisa: nombre, email válido, teléfono y dos contraseñas iguales (mín. 8).',
+    1:'Completa los datos de facturación. El NIF debe ser un DNI, NIE o CIF válido (revisa la letra).',
+    2:'Lee el contrato, marca las cinco casillas y firma con tu nombre.'
+  };
+  const e=$('err'+n); if(e){e.textContent=msgs[n];e.classList.add('show');}
+}
+
+function validate(){
+  // limpia errores al teclear
+  [0,1,2].forEach(i=>{const e=$('err'+i);if(e)e.classList.remove('show');});
+  $('next0').disabled=!stepValid(0);
+  $('next1').disabled=!stepValid(1);
+  $('next2').disabled=!stepValid(2);
+}
+
+// El contrato debe leerse (scroll hasta abajo) para habilitar las casillas
+let contractRead=false;
+function onContractScroll(){
+  const b=$('contractBox');
+  if(b.scrollTop+b.clientHeight >= b.scrollHeight-12){
+    contractRead=true;
+    $('checksWrap').style.opacity='1';
+    $('checksWrap').style.pointerEvents='auto';
+    $('scrollNote').style.display='none';
+  }
+}
+
+function finish(){
+  if(!stepValid(2)){flagError(2);return;}
+  $('welcomeMsg').textContent='Bienvenida/o a Espacio Integral, '+$('f_name').value.trim().split(' ')[0]+'.';
+  show(3);
+}
+
+function restart(){
+  ['f_name','f_email','f_phone','f_pass','f_pass2','f_fiscal','f_nif','f_addr','f_cp','f_city','f_sign']
+    .forEach(id=>$(id).value='');
+  ['c_use','c_cancel','c_house','c_resp','c_priv'].forEach(id=>$(id).checked=false);
+  contractRead=false;
+  $('checksWrap').style.opacity='.5';$('checksWrap').style.pointerEvents='none';
+  $('scrollNote').style.display='';$('contractBox').scrollTop=0;
+  show(0);
+}
+
+validate();
+</script>
+</body>
+</html>
